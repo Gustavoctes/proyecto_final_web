@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIFA 2026 — Panel de Administración</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+
+  <div id="login-guard" class="guard-screen">
+    <div class="guard-card">
+      <div class="guard-logo">⚽ <span>FIFA 2026</span></div>
+      <h2 class="guard-title">Panel de Administración</h2>
+      <p class="guard-sub">Solo administradores autorizados</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="g-email" placeholder="admin@tuinc.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="g-password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <p class="form-error hidden" id="g-error"></p>
+      <button class="btn-primary btn-full" id="g-submit">
+        <span id="g-text">Ingresar al Panel</span>
+        <span id="g-loading" class="hidden">⏳ Verificando…</span>
+      </button>
+      <a href="index.html" class="guard-back">← Volver al sitio público</a>
+    </div>
+  </div>
+
+  <div id="admin-shell" class="hidden">
+
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">⚽</span>
+        <div><span class="logo-title">FIFA 2026</span><span class="logo-sub">Admin</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard">📊 Dashboard</button>
+        <button class="nav-item"        data-section="partidos" >⚽ Partidos</button>
+        <button class="nav-item"        data-section="estadios" >🏟️ Estadios</button>
+        <button class="nav-item"        data-section="usuarios" >👥 Usuarios</button>
+        <button class="nav-item"        data-section="tickets"  >🎟️ Tickets</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="admin-name" class="admin-name"></span>
+        <button class="btn-logout-side" id="btn-logout">Salir</button>
+        <a href="index.html" class="sidebar-link">← Sitio público</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+
+      <section id="section-dashboard" class="admin-section">
+        <div class="section-header">
+          <h1 class="section-title">Dashboard</h1>
+          <button class="btn-secondary" onclick="loadDashboard()">↻ Actualizar</button>
+        </div>
+        <div id="dash-loading" class="center-msg"><div class="spinner"></div><p>Cargando estadísticas…</p></div>
+        <div id="dash-content" class="hidden">
+          <div class="stats-grid">
+            <div class="stat-card stat-green" ><div class="stat-icon">⚽</div><div><div class="stat-val" id="d-partidos">–</div><div class="stat-lbl">Partidos</div></div></div>
+            <div class="stat-card stat-blue"  ><div class="stat-icon">👥</div><div><div class="stat-val" id="d-usuarios">–</div><div class="stat-lbl">Usuarios activos</div></div></div>
+            <div class="stat-card stat-gold"  ><div class="stat-icon">🎟️</div><div><div class="stat-val" id="d-tickets">–</div><div class="stat-lbl">Tickets totales</div></div></div>
+            <div class="stat-card stat-purple"><div class="stat-icon">💵</div><div><div class="stat-val" id="d-recaudacion">–</div><div class="stat-lbl">Recaudación (USD)</div></div></div>
+          </div>
+          <div class="dash-grid-2">
+            <div class="card">
+              <h3 class="card-title">Estado de Tickets</h3>
+              <div id="d-estados" class="estado-bars"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Ventas por Fase</h3>
+              <div id="d-fases" class="table-mini"></div>
+            </div>
+          </div>
+          <div class="card mt-1">
+            <h3 class="card-title">Ventas por Estadio</h3>
+            <div id="d-estadios-tabla" class="table-mini"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-partidos" class="admin-section hidden">
+        <div class="section-header">
+          <h1 class="section-title">Partidos</h1>
+          <button class="btn-primary" onclick="openPartidoForm()">+ Nuevo Partido</button>
+        </div>
+        <div class="table-wrap">
+          <div id="partidos-loading" class="center-msg"><div class="spinner"></div></div>
+          <table id="partidos-table" class="data-table hidden">
+            <thead><tr><th>#</th><th>Fase</th><th>Partido</th><th>Fecha</th><th>Estadio</th><th>Tickets</th><th>Acciones</th></tr></thead>
+            <tbody id="partidos-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="section-estadios" class="admin-section hidden">
+        <div class="section-header">
+          <h1 class="section-title">Estadios</h1>
+          <button class="btn-primary" onclick="openEstadioForm()">+ Nuevo Estadio</button>
+        </div>
+        <div class="table-wrap">
+          <div id="estadios-loading" class="center-msg"><div class="spinner"></div></div>
+          <table id="estadios-table" class="data-table hidden">
+            <thead><tr><th>#</th><th>Nombre</th><th>Ciudad</th><th>País</th><th>Capacidad</th><th>Partidos</th><th>Acciones</th></tr></thead>
+            <tbody id="estadios-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="section-usuarios" class="admin-section hidden">
+        <div class="section-header">
+          <h1 class="section-title">Usuarios</h1>
+          <div class="header-filters">
+            <input type="text" id="u-search" placeholder="Buscar nombre, email o DNI…" oninput="filterUsuarios()"/>
+            <select id="u-rol" onchange="filterUsuarios()">
+              <option value="">Todos los roles</option>
+              <option value="Admin">Admin</option>
+              <option value="Usuario">Usuario</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div id="usuarios-loading" class="center-msg"><div class="spinner"></div></div>
+          <table id="usuarios-table" class="data-table hidden">
+            <thead><tr><th>#</th><th>Nombre</th><th>Email</th><th>DNI</th><th>Rol</th><th>Tickets</th><th>Registro</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="usuarios-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="section-tickets" class="admin-section hidden">
+        <div class="section-header">
+          <h1 class="section-title">Tickets</h1>
+          <div class="header-filters">
+            <select id="t-estado" onchange="loadTickets()">
+              <option value="">Todos los estados</option>
+              <option value="Confirmado">Confirmado</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+            <select id="t-sector" onchange="loadTickets()">
+              <option value="">Todos los sectores</option>
+              <option value="VIP">VIP</option>
+              <option value="PLATEA">Platea</option>
+              <option value="POPULAR">Popular</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div id="tickets-loading" class="center-msg"><div class="spinner"></div></div>
+          <table id="tickets-table" class="data-table hidden">
+            <thead><tr><th>#</th><th>Partido</th><th>Comprador</th><th>Sector</th><th>Ubicación</th><th>Precio</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+            <tbody id="tickets-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card form-modal">
+      <button class="modal-close" id="modal-close">✕</button>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn-primary" id="modal-submit">Guardar</button>
+      </div>
+      <p class="form-error hidden" id="modal-error"></p>
+    </div>
+  </div>
+
+  <div id="confirm-overlay" class="modal-overlay hidden">
+    <div class="modal-card confirm-card">
+      <h2 class="modal-title" id="confirm-title">¿Estás seguro?</h2>
+      <p id="confirm-msg" class="confirm-msg"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeConfirm()">Cancelar</button>
+        <button class="btn-danger"    id="confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIFA World Cup 2026 — Tickets</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚽</span>
+        <div class="logo-text">
+          <span class="logo-title">FIFA WORLD CUP</span>
+          <span class="logo-year">2026</span>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="#" class="nav-link active" data-page="matches">Partidos</a>
+        <a href="#" class="nav-link" data-page="mis-tickets">Mis Tickets</a>
+      </nav>
+
+      <div class="auth-area" id="auth-area">
+        <button class="btn-ghost" id="btn-login">Iniciar sesión</button>
+        <button class="btn-tickets" id="btn-registro">Registrarse</button>
+      </div>
+      <div class="user-area hidden" id="user-area">
+        <span class="user-greeting" id="user-greeting"></span>
+        <button class="btn-ghost" id="btn-mis-tickets-header">🎟️ Mis Tickets</button>
+        <button class="btn-logout" id="btn-logout">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bg"><div class="hero-field"></div></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Estados Unidos · Canadá · México</p>
+      <h1 class="hero-title">EL MUNDO<br/>EN TU PANTALLA</h1>
+      <p class="hero-sub">Registrate y comprá entradas para todos los partidos del Mundial</p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" id="stat-matches">–</span><span class="stat-label">Partidos</span></div>
+        <div class="stat"><span class="stat-num" id="stat-groups">–</span><span class="stat-label">Grupos</span></div>
+        <div class="stat"><span class="stat-num" id="stat-stadiums">–</span><span class="stat-label">Estadios</span></div>
+        <div class="stat"><span class="stat-num">32</span><span class="stat-label">Países</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="filters-section">
+    <div class="filters-inner">
+      <div class="filter-group">
+        <label>Fase</label>
+        <select id="filter-phase">
+          <option value="">Todas</option>
+          <option value="Grupo">Fase de Grupos</option>
+          <option value="Dieciseisavos">Dieciseisavos (Ronda de 32)</option>
+          <option value="Octavos">Octavos de Final</option>
+          <option value="Cuartos">Cuartos de Final</option>
+          <option value="Semifinal">Semifinal</option>
+          <option value="TercerPuesto">Tercer Puesto</option>
+          <option value="Final">Final</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>País sede</label>
+        <select id="filter-country">
+          <option value="">Todos</option>
+          <option value="USA">Estados Unidos</option>
+          <option value="CAN">Canadá</option>
+          <option value="MEX">México</option>
+        </select>
+      </div>
+      <div class="filter-group search-group">
+        <label>Buscar equipo</label>
+        <input type="text" id="filter-search" placeholder="Ej: Argentina, Brasil…" />
+      </div>
+      <button class="btn-clear" id="btn-clear-filters">Limpiar filtros</button>
+    </div>
+  </section>
+
+  <main class="matches-section">
+    <div class="section-header">
+      <h2 class="section-title">Partidos</h2>
+      <span class="matches-count" id="matches-count"></span>
+    </div>
+    <div id="loading" class="loading-state"><div class="spinner"></div><p>Cargando partidos…</p></div>
+    <div id="error-state" class="error-state hidden">
+      <span class="error-icon">⚠️</span>
+      <p id="error-msg"></p>
+      <button onclick="loadMatches()">Reintentar</button>
+    </div>
+    <div id="matches-grid" class="matches-grid hidden"></div>
+    <div id="empty-state" class="empty-state hidden"><p>No se encontraron partidos.</p></div>
+  </main>
+
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-phase" id="modal-phase"></div>
+      <div class="modal-matchup">
+        <div class="modal-team"><span class="modal-flag" id="modal-flag-a"></span><span class="modal-team-name" id="modal-team-a"></span><span class="modal-score" id="modal-score-a"></span></div>
+        <div class="modal-vs">VS</div>
+        <div class="modal-team modal-team-right"><span class="modal-flag" id="modal-flag-b"></span><span class="modal-team-name" id="modal-team-b"></span><span class="modal-score" id="modal-score-b"></span></div>
+      </div>
+      <div class="modal-info-grid">
+        <div class="modal-info-item"><span class="info-label">📅 Fecha</span><span class="info-value" id="modal-date"></span></div>
+        <div class="modal-info-item"><span class="info-label">🕐 Hora</span><span class="info-value" id="modal-time"></span></div>
+        <div class="modal-info-item"><span class="info-label">🏟️ Estadio</span><span class="info-value" id="modal-stadium"></span></div>
+        <div class="modal-info-item"><span class="info-label">📍 Ciudad</span><span class="info-value" id="modal-city"></span></div>
+        <div class="modal-info-item"><span class="info-label">👥 Capacidad</span><span class="info-value" id="modal-capacity"></span></div>
+        <div class="modal-info-item"><span class="info-label">🌐 País sede</span><span class="info-value" id="modal-host"></span></div>
+      </div>
+      <div class="modal-ticket-section">
+        <div id="modal-availability"></div>
+        <button class="btn-buy" id="btn-abrir-compra">🎟️ Comprar Entrada</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="login-overlay" class="modal-overlay hidden">
+    <div class="modal-card auth-card">
+      <button class="modal-close" id="login-close">✕</button>
+      <div class="auth-header">
+        <h2 class="compra-title">Iniciar sesión</h2>
+        <p class="compra-partido">Accedé a tu cuenta FIFA 2026</p>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="tu@email.com" autocomplete="email" />
+          <span class="form-error" id="err-login-email"></span>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña</label>
+          <div class="input-password-wrap">
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="toggle-pwd" data-target="login-password">👁</button>
+          </div>
+          <span class="form-error" id="err-login-password"></span>
+        </div>
+      </div>
+      <p class="form-error form-error-global hidden" id="err-login-global"></p>
+      <div class="compra-actions">
+        <button class="btn-cancelar" id="btn-ir-registro">¿No tenés cuenta? Registrate</button>
+        <button class="btn-confirmar" id="btn-submit-login">
+          <span id="login-btn-text">Ingresar</span>
+          <span id="login-btn-loading" class="hidden">⏳ Verificando…</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="registro-overlay" class="modal-overlay hidden">
+    <div class="modal-card auth-card">
+      <button class="modal-close" id="registro-close">✕</button>
+      <div class="auth-header">
+        <h2 class="compra-title">Crear cuenta</h2>
+        <p class="compra-partido">Registrate para comprar tus entradas</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label for="reg-nombre">Nombre completo *</label>
+          <input type="text" id="reg-nombre" placeholder="Juan Pérez" autocomplete="name" />
+          <span class="form-error" id="err-reg-nombre"></span>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email *</label>
+          <input type="email" id="reg-email" placeholder="tu@email.com" autocomplete="email" />
+          <span class="form-error" id="err-reg-email"></span>
+        </div>
+        <div class="form-group">
+          <label for="reg-dni">DNI / Pasaporte *</label>
+          <input type="text" id="reg-dni" placeholder="12345678" />
+          <span class="form-error" id="err-reg-dni"></span>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Contraseña * <small>(mín. 6 caracteres)</small></label>
+          <div class="input-password-wrap">
+            <input type="password" id="reg-password" placeholder="••••••••" autocomplete="new-password" />
+            <button type="button" class="toggle-pwd" data-target="reg-password">👁</button>
+          </div>
+          <span class="form-error" id="err-reg-password"></span>
+        </div>
+        <div class="form-group">
+          <label for="reg-confirm">Confirmar contraseña *</label>
+          <div class="input-password-wrap">
+            <input type="password" id="reg-confirm" placeholder="••••••••" autocomplete="new-password" />
+            <button type="button" class="toggle-pwd" data-target="reg-confirm">👁</button>
+          </div>
+          <span class="form-error" id="err-reg-confirm"></span>
+        </div>
+      </div>
+      <p class="form-error form-error-global hidden" id="err-reg-global"></p>
+      <div class="compra-actions">
+        <button class="btn-cancelar" id="btn-ir-login">¿Ya tenés cuenta? Ingresá</button>
+        <button class="btn-confirmar" id="btn-submit-registro">
+          <span id="reg-btn-text">Crear cuenta</span>
+          <span id="reg-btn-loading" class="hidden">⏳ Registrando…</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="compra-overlay" class="modal-overlay hidden">
+    <div class="modal-card compra-card">
+      <button class="modal-close" id="compra-close">✕</button>
+      <div class="compra-header">
+        <h2 class="compra-title">🎟️ Comprar Entrada</h2>
+        <p class="compra-partido" id="compra-partido-desc"></p>
+      </div>
+      <div class="precios-grid">
+        <div class="precio-item precio-popular" data-sector="POPULAR"><span class="precio-sector">Popular</span><span class="precio-valor">USD 150</span></div>
+        <div class="precio-item precio-platea"  data-sector="PLATEA" ><span class="precio-sector">Platea</span><span class="precio-valor">USD 400</span></div>
+        <div class="precio-item precio-vip"     data-sector="VIP"    ><span class="precio-sector">VIP</span><span class="precio-valor">USD 800</span></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="f-sector">Sector *</label>
+          <select id="f-sector"><option value="">Seleccionar…</option><option value="POPULAR">Popular — USD 150</option><option value="PLATEA">Platea — USD 400</option><option value="VIP">VIP — USD 800</option></select>
+          <span class="form-error" id="err-sector"></span>
+        </div>
+        <div class="form-group">
+          <label for="f-fila">Fila *</label>
+          <select id="f-fila"><option value="">Seleccionar sector primero</option></select>
+          <span class="form-error" id="err-fila"></span>
+        </div>
+        <div class="form-group">
+          <label for="f-asiento">Asiento *</label>
+          <input type="text" id="f-asiento" placeholder="Ej: 15" maxlength="4" />
+          <span class="form-error" id="err-asiento"></span>
+        </div>
+      </div>
+      <div class="compra-resumen hidden" id="compra-resumen">
+        <div class="resumen-row"><span>Sector</span><span id="res-sector">–</span></div>
+        <div class="resumen-row"><span>Ubicación</span><span id="res-ubicacion">–</span></div>
+        <div class="resumen-row resumen-total"><span>Total</span><span id="res-precio">USD –</span></div>
+      </div>
+      <p class="form-error form-error-global hidden" id="err-compra-global"></p>
+      <div class="compra-actions">
+        <button class="btn-cancelar" id="btn-cancelar-compra">Cancelar</button>
+        <button class="btn-confirmar" id="btn-confirmar-compra">
+          <span id="btn-confirmar-text">Confirmar Compra</span>
+          <span id="btn-confirmar-loading" class="hidden">⏳ Procesando…</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ticket-overlay" class="modal-overlay hidden">
+    <div class="modal-card ticket-card">
+      <div class="ticket-success-icon">✅</div>
+      <h2 class="ticket-success-title">¡Compra confirmada!</h2>
+      <div class="ticket-body">
+        <div class="ticket-qr" id="ticket-qr"></div>
+        <div class="ticket-details">
+          <div class="ticket-detail-row"><span>Partido</span><strong id="td-partido"></strong></div>
+          <div class="ticket-detail-row"><span>Fecha</span><strong id="td-fecha"></strong></div>
+          <div class="ticket-detail-row"><span>Estadio</span><strong id="td-estadio"></strong></div>
+          <div class="ticket-detail-row"><span>Comprador</span><strong id="td-nombre"></strong></div>
+          <div class="ticket-detail-row"><span>Sector</span><strong id="td-sector"></strong></div>
+          <div class="ticket-detail-row"><span>Fila / Asiento</span><strong id="td-ubicacion"></strong></div>
+          <div class="ticket-detail-row"><span>Precio</span><strong id="td-precio"></strong></div>
+          <div class="ticket-detail-row"><span>Código QR</span><strong id="td-codigo" class="mono"></strong></div>
+        </div>
+      </div>
+      <button class="btn-buy" onclick="closeModal('ticket-overlay')">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="mis-tickets-overlay" class="modal-overlay hidden">
+    <div class="modal-card mis-tickets-card">
+      <button class="modal-close" id="mis-tickets-close">✕</button>
+      <h2 class="compra-title">📋 Mis Tickets</h2>
+      <div id="mis-tickets-loading" class="loading-state hidden"><div class="spinner"></div><p>Cargando…</p></div>
+      <div id="mis-tickets-lista"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>⚽ FIFA World Cup 2026</span>
+      <span>Desarrollado por <strong>TUP Inc.</strong> — Programación III</span>
+      <span>Todos los derechos reservados</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
